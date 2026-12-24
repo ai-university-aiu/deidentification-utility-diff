@@ -1,0 +1,215 @@
+Repository: deidentification-utility-diff - Version 1 - 2026-12-24
+
+PSEUDOCODE
+
+This document gives the algorithm of every command in English Readable Code (ERC), a formal notation that writes logic as structured English sentences that can be translated mechanically into code.
+
+It is a stand-alone specification, so it carries no Purpose clauses and no programming-language code, and every function name begins with the name of the module that owns it.
+
+THE COMMAND DISPATCHER
+
+Define a function called command_line_execute with parameters arguments, storage, output_stream, and error_stream that performs the following operations:
+
+Read the command and its options from arguments and store the result in settings.
+
+If an option is missing or unknown, then write a configuration error to error_stream and return exit code two to the calling function.
+
+If the output file is also one of the input locations, then write a configuration error to error_stream and return exit code two to the calling function.
+
+If the command is equal to check, then call the function comparison_run_check with parameters settings and storage and store the result in report.
+
+Else if the command is equal to orphans, then call the function comparison_run_orphans with parameters settings and storage and store the result in report.
+
+Otherwise, call the function comparison_run_summary with parameters settings and storage and store the result in report.
+
+If an error was returned, then write its code and message to error_stream and return its exit code to the calling function.
+
+Write the report in the chosen format to the output file or to output_stream.
+
+If the report holds a finding, then return exit code one to the calling function.
+
+Return exit code zero to the calling function.
+
+End the function definition.
+
+READING A TABLE
+
+Define a function called table_reader_read_table with parameters location, limits, and null_values that performs the following operations:
+
+Call the function storage_adapter_open with parameters location and the byte limit and store the result in byte_stream.
+
+If the name of location ends with .csv, then read the header row and then each record with the function table_reader_next_record.
+
+Else if the name ends with .jsonl or .ndjson, then read one line at a time, refuse a repeated key with the function strict_json_parse, and require each line to be an object.
+
+Otherwise, return a configuration error to the calling function.
+
+If a header name is empty or appears twice, then return a schema error to the calling function.
+
+If a record has a different number of fields than the header, then return an input error naming the line to the calling function.
+
+If the number of rows, the number of columns, or the length of a value passes its limit, then return an input error to the calling function.
+
+Set each value that appears in null_values to null.
+
+Return the columns, each with its list of values, to the calling function.
+
+End the function definition.
+
+PROFILING A COLUMN
+
+Define a function called column_profile_build with parameter values that performs the following operations:
+
+Count the nulls and store the result in null_count.
+
+Put every value that is not null into a set called distinct_values.
+
+If every value in the set is a finite number, then set kind to number and store the smallest and largest.
+
+Else if every value in the set is a date written year-month-day, then set kind to date and store the smallest and largest as day numbers.
+
+Else if the set is empty, then set kind to empty.
+
+Otherwise, set kind to text.
+
+Return the counts, the kind, and the smallest and largest to the calling function.
+
+End the function definition.
+
+PAIRING ROWS
+
+Define a function called key_checks_pair_rows with parameters original_table, masked_table, and row_pairing that performs the following operations:
+
+If row_pairing is none, then return no pairs to the calling function.
+
+If row_pairing is row_position and the two row counts differ, then return no pairs and the number of rows without a partner to the calling function.
+
+If row_pairing is row_position, then return the pair of each position with the same position to the calling function.
+
+If the pairing column of original_table holds a null or a repeated value, then return a configuration error to the calling function.
+
+Build a dictionary from each pairing value of masked_table to its row position, leaving out values that repeat.
+
+For each row of original_table, perform the following operations:
+
+If the dictionary holds the pairing value of the row, then add the pair of the two positions to the result.
+
+Otherwise, add one to the number of rows without a partner.
+
+End the loop.
+
+Return the pairs and the number of rows without a partner to the calling function.
+
+End the function definition.
+
+CHECKING A KEY DOMAIN
+
+Define a function called key_checks_check_domain with parameters domain, tables, pairs, and tolerances that performs the following operations:
+
+Create a dictionary variable called forward with initial value empty dictionary.
+
+Create a dictionary variable called backward with initial value empty dictionary.
+
+For each member column of domain whose table has pairs, perform the following operations:
+
+For each pair of rows, perform the following operations:
+
+If exactly one of the two values is null, then add one to null_changes.
+
+Else if neither is null, then add the masked value to the set forward of the original value, and add the original value to the set backward of the masked value.
+
+End the loop.
+
+End the loop.
+
+Count the original values whose forward set holds more than one value and store the result in split_keys.
+
+Count the masked values whose backward set holds more than one value and store the result in collided_keys.
+
+For each member column of domain whose table has no pairs, perform the following operations:
+
+Compare the sorted list of how often each value occurs before and after, and record key_frequency_changed if they differ.
+
+End the loop.
+
+If the domain has a parent, then for each child, perform the following operations:
+
+Count the child values that are not null and not among the parent values, before and after.
+
+Add up, over the child values, the number of parent rows that hold the same value, before and after, to get the join row counts.
+
+If the child table has pairs, then count as new orphans the pairs whose original value was among the original parent values and whose masked value is not null and not among the masked parent values.
+
+Otherwise, count as new orphans the increase in orphan rows, or zero if there is none.
+
+End the loop.
+
+Return the counts and the findings to the calling function.
+
+End the function definition.
+
+THE CHECK COMMAND
+
+Define a function called comparison_run_check with parameters settings and storage that performs the following operations:
+
+Read the key map with the function keys_file_parse and the policy with the function policy_parse.
+
+Read every original and masked table.
+
+If the two sides name different tables, then return a configuration error to the calling function.
+
+Verify that every table and column named in the key map and the policy exists in the original tables, and otherwise return a configuration error to the calling function.
+
+For each table, compare the row counts against the tolerance.
+
+For each original column that is not ignored, perform the following operations:
+
+If the masked table lacks the column, then record column_removed unless it is allowed and the column is not a key column, and skip to the next column.
+
+Compare the distinct counts and the null rates against the tolerances.
+
+If the column is not a key column and the original kind is number or date, then record column_kind_changed if the masked kind differs and is not empty, and otherwise compare the range movement against the tolerance.
+
+End the loop.
+
+Record a note for every masked column that the original lacks.
+
+For each table, call the function key_checks_pair_rows, and record rows_not_pairable if rows had no partner.
+
+For each key domain, call the function key_checks_check_domain.
+
+Return the report to the calling function.
+
+End the function definition.
+
+THE ORPHANS COMMAND
+
+Define a function called comparison_run_orphans with parameters settings and storage that performs the following operations:
+
+Read the child table and the parent table.
+
+If either key column is missing, then return a configuration error to the calling function.
+
+Count the child rows whose value is not null and not among the parent values, and count the distinct such values.
+
+If the number of orphan rows passes the allowed number, then record orphan_rows.
+
+Return the report to the calling function.
+
+End the function definition.
+
+THE SUMMARY COMMAND
+
+Define a function called comparison_run_summary with parameters settings and storage that performs the following operations:
+
+Read every original and masked table.
+
+For each table and column, report the row, distinct, and null counts and the kind on both sides.
+
+Return the report, which holds no findings, to the calling function.
+
+End the function definition.
+
+CHANGE LOG
+
+• Version 1, 2026-12-24: first version.

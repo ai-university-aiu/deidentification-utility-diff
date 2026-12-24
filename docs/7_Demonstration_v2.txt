@@ -1,0 +1,41 @@
+Repository: deidentification-utility-diff - Version 2 - 2026-12-24
+
+DEMONSTRATION
+
+These commands are run from the folder conformance of the repository after cargo build --release, with the program as ../target/release/deidentification_utility_diff (written below as the program).
+
+All data is synthetic.
+
+A CONSISTENT MASKING
+
+The command is: the program check --original customers=inputs/customers.csv --original orders=inputs/orders.csv --masked customers=inputs/customers_masked.csv --masked orders=inputs/orders_masked.csv --keys inputs/keys.json --policy inputs/policy_strict.json
+
+The verdict is within_tolerance and the exit code is 0.
+
+ONE CUSTOMER RENAMED DIFFERENTLY IN ORDERS
+
+The same command with orders_masked_broken.csv and --output_format text prints these first lines and exits with 1:
+
+deidentification_utility_diff check: structure_lost (3 findings)
+
+key_split: key domain customer: original keys that map to more than one masked key: 1
+
+orphans_created: orders.customer_id: rows that lost their parent: 2
+
+join_row_count_changed: orders.customer_id: a join yields 2 rows instead of 4
+
+ORPHANS AND SUMMARY
+
+The command the program orphans --masked inputs/orders_masked_broken.csv --parent inputs/customers_masked.csv --key customer_id reports 2 orphan rows of 1 value and exits with 1.
+
+The command the program summary --original inputs/customers.csv --masked inputs/customers_masked_collapsed.csv --output_format text shows counts and kinds, never values.
+
+A DECLARED TOLERANCE
+
+The collapsed customers table gives 6 findings under policy_strict.json and 1 finding, the key collision, under policy_loose.json, because a key mapping has no tolerance.
+
+CHANGE LOG
+
+• Version 1, 2026-12-24: first version.
+
+• Version 2, 2026-12-24: real commands and output.

@@ -1,0 +1,85 @@
+Repository: deidentification-utility-diff - Version 2 - 2026-12-24
+
+REFINEMENT
+
+This document is the test plan, the risk list, and the gate checklist.
+
+TEST-DRIVEN DEVELOPMENT
+
+Test-driven development means writing a test first, seeing it fail, and then writing the code that makes it pass.
+
+• London School tests replace a collaborator with a stand-in (a mock): the storage adapter is mocked to show what the command line asks of it, and what happens when it fails.
+
+• Chicago School tests use the real parts together and check the resulting answer: every check, on small synthetic tables.
+
+• Property tests generate many random tables: a one-to-one renaming of keys across two tables is always within tolerance, merging two keys is always found, and writing then reading a CSV table gives back the same values.
+
+• Conformance cases are fixed command lines with their exact expected output and exit code.
+
+• Emulator tests run the cloud adapter against free local look-alikes of the three clouds.
+
+All test data is obviously synthetic.
+
+TEST LIST
+
+• A consistent masking passes with exit 0.
+
+• The example of the Definition, where one customer is renamed differently in two tables, fails with key_split, orphans_created, and join_row_count_changed.
+
+• Each finding code is raised by at least one test.
+
+• Each tolerance allows exactly its limit and refuses anything beyond it.
+
+• Repeated keys, repeated columns, unknown names, bad tolerances, ragged rows, unterminated quotes, oversize inputs, and missing files give exit 2 or 3 as specified.
+
+• No report or error message contains a marker value planted in the data.
+
+RISKS
+
+• Rows reordered by the masking tool make pairing by position raise false findings; the person then declares a pairing column or none.
+
+• Without pairing, some wrong mappings that keep all the counts cannot be seen.
+
+• Large tables use much memory.
+
+• A person may judge that a script with existing libraries is enough.
+
+• The tool can be passed by a masking that keeps structure and protects nothing; it does not measure privacy.
+
+WHAT WAS RUN ON 2026-12-24
+
+• cargo test (default build): 34 tests, all pass.
+
+• cargo test --all-features: 40 tests, all pass; the 3 emulator tests return early with a printed note unless EMULATOR_TESTS is 1.
+
+• EMULATOR_TESTS=1 cargo test --all-features --test emulator_storage: 3 tests pass against local look-alikes.
+
+• cargo clippy --all-targets and with --all-features: zero warnings.
+
+• Comment check: 1314 code lines, none without an English Readable Code comment.
+
+• The first tests were run against a stub and seen to fail (23 of 24 end-to-end tests, all 3 London School tests, and all 4 property tests; the one that passed compared two runs of the stub with each other).
+
+• The cloud adapter tests were seen to fail against a stub (2 of 3).
+
+• The test about a configuration file being echoed was seen to fail before the repair.
+
+• Not test-first: the conformance expected outputs were recorded from the program and then read by hand, and the emulator tests were written after the adapter and passed at first run.
+
+GATE CHECKLIST
+
+• All tests pass, default and all features.
+
+• The linter (a program that points out suspicious code) reports zero warnings.
+
+• Every line of Rust carries an English Readable Code comment with a Purpose clause.
+
+• Every Must requirement is implemented and tested.
+
+• The Definition has been re-read.
+
+CHANGE LOG
+
+• Version 1, 2026-12-24: first version.
+
+• Version 2, 2026-12-24: added what was actually run.

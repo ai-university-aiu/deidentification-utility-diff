@@ -1,0 +1,83 @@
+Repository: deidentification-utility-diff - Version 2 - 2026-12-24
+
+ARCHITECTURE
+
+This document describes how the program is built.
+
+A crate is the Rust word for a package of code, and a module is one named part of a crate.
+
+An adapter is a thin piece of code that connects the core to one kind of storage.
+
+THE SHAPE
+
+One Rust crate holds a library and one small command-line program.
+
+The core (reading rules, profiling, key checks, comparison, reports) calls no vendor library.
+
+THE MODULES
+
+• error_model: the error kinds and their exit codes.
+
+• strict_json: JSON parsing that refuses a repeated key.
+
+• location: splits local paths, gs://, s3://, and abfss:// addresses.
+
+• storage_adapter: the trait (a Rust interface) for reading and writing, and the local file adapter.
+
+• cloud_storage: the optional adapter for the three clouds, built with the feature cloud_storage on the open source object_store library.
+
+• table_reader: streaming readers for CSV and JSON Lines; the CSV reader is the tool's own, so that an empty line in a one column file is kept as a row.
+
+• keys_file and policy: the two configuration documents.
+
+• column_profile: the counts, kind, and range of one column.
+
+• key_checks: row pairing and the key domain checks.
+
+• comparison: the three commands.
+
+• report_writer: JSON and text reports.
+
+• command_line: options and exit codes.
+
+DATA FLOW
+
+Locations pass through the storage adapter into the table reader, which fills columns, which are profiled and compared, and the findings go to the report writer.
+
+No step sends data anywhere except the report to standard output or to the chosen output file.
+
+MEMORY
+
+Files are read as streams, row by row; each column keeps every distinct value once and one small number per row.
+
+Memory therefore grows with the number of distinct values and rows, and the limits in the Specification bound it.
+
+A cloud object is downloaded whole, after its size is checked against the limit.
+
+SECURITY
+
+The data is raw personal data, so no message carries a cell value, parser library messages are never copied into errors, a repeated key in a data line is reported by line number without the key, and crash text is suppressed.
+
+Column and table names are printed, so a CSV file without a header row would print its first row as names; give every CSV file a header.
+
+Credentials come from each platform's standard environment variables and are never printed.
+
+PLATFORMS
+
+Local files work on any machine with no account.
+
+Google Cloud Storage (gs://), Amazon Simple Storage Service (s3://), and Azure Data Lake Storage (abfss://) work through the optional feature.
+
+SCHEMAS
+
+The folder schemas holds a JSON schema, a machine-checkable description, for the key map, the policy, each of the three reports, and the error response.
+
+INTERFACES FOR OTHER LANGUAGES
+
+The command line with JSON output is the contract; official libraries are not part of version 0.1.0.
+
+CHANGE LOG
+
+• Version 1, 2026-12-24: first version.
+
+• Version 2, 2026-12-24: the column storage and the CSV reader as built.

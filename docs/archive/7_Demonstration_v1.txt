@@ -1,0 +1,19 @@
+Repository: deidentification-utility-diff - Version 1 - 2026-12-24
+
+DEMONSTRATION
+
+This is the plan for showing the tool; nothing is built yet, so no output is shown.
+
+• Make two synthetic tables, customers and orders, and a consistently masked copy; run check and show exit 0.
+
+• Make a second masked copy in which one customer is renamed differently in orders; run check and show the findings and exit 1.
+
+• Run orphans on the broken copy and show the orphan count.
+
+• Run summary and show counts with no cell values.
+
+• Show a declared tolerance turning an intended collapse of a column into a pass.
+
+CHANGE LOG
+
+• Version 1, 2026-12-24: first version.

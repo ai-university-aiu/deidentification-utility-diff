@@ -1,0 +1,157 @@
+Repository: deidentification-utility-diff - Version 1 - 2026-12-24
+
+SPECIFICATION
+
+This document is the Product Requirements Document of deidentification-utility-diff.
+
+TERMS
+
+• CSV (Comma-Separated Values) is a plain text table format with one row per line.
+
+• JSON (JavaScript Object Notation) is a plain text format for structured data.
+
+• JSON Lines is a file with one JSON object on each line.
+
+• A key domain is a set of columns that hold the same kind of key, for example the customer number in two tables.
+
+• Row pairing is the rule that says which masked row was made from which original row.
+
+• A null is a missing value.
+
+THE COMMANDS
+
+• deidentification_utility_diff check --original original.csv --masked masked.csv --keys keys.json --policy tolerances.json
+
+• deidentification_utility_diff orphans --masked orders_masked.csv --parent customers_masked.csv --key customer_id
+
+• deidentification_utility_diff summary --original original.csv --masked masked.csv
+
+The options --original and --masked may be given several times as name=location, for example customers=customers.csv, and a location without a name belongs to the table named main.
+
+A table name is made of lowercase letters, digits, and underscores.
+
+The original and masked sides must name the same tables.
+
+Every command accepts --output_format json or text (json is the default) and --output_file location.
+
+The orphans command also accepts --parent_key column (default: the same name as --key), --maximum_orphan_rows count (default 0), and --null_value text (repeatable; the default null value is empty text).
+
+INPUT FILES
+
+The format is chosen by the ending of the name: .csv, .jsonl, or .ndjson.
+
+The first line of a CSV file is the header of column names.
+
+An empty line in a CSV file with one column is a row holding a null; in a CSV file with several columns an empty line is ignored.
+
+In JSON Lines, a missing field and a JSON null are both null, and a number is compared by the text written in the file.
+
+A value that equals one of the declared null values is null in both formats.
+
+Values are compared as exact text.
+
+THE KEY MAP FILE
+
+The key map is a JSON object with schema_version 1, an optional object named tables, and a list named key_domains.
+
+Each entry of tables may set row_pairing to row_position (the default), to none, or to an object such as {"column": "order_id"} that names a column that the masking left unchanged and that identifies each row.
+
+Each key domain has a name, an optional parent (a table and a column), and an optional list of children, and has at least one member.
+
+A column belongs to at most one key domain.
+
+THE POLICY FILE
+
+The policy file is a JSON object with schema_version 1 and these optional members.
+
+• null_values: a list of texts that mean null (default: empty text).
+
+• defaults: maximum_row_count_change_ratio, maximum_distinct_count_change_ratio, maximum_null_rate_change, and maximum_range_change_ratio, each 0 unless declared.
+
+• tables: per table maximum_row_count_change_ratio.
+
+• columns: per column, named table.column (or the column name alone when there is one table), the three column tolerances and the flags allow_kind_change, allow_removed, and ignore.
+
+• keys: maximum_new_orphan_rows (default 0) and maximum_join_row_count_change_ratio (default 0).
+
+A name in the policy or the key map that matches no table or column of the data is a configuration error, so that a spelling mistake cannot silently switch a check off.
+
+THE CHECKS
+
+• FR1 (functional requirement), Must: row count change per table, as the size of the difference divided by the original count.
+
+• FR2, Must: distinct count change per column, measured the same way.
+
+• FR3, Must: null rate change per column, as the difference of the two null rates.
+
+• FR4, Must: range change per column of numbers or of dates written as year-month-day, as the larger movement of the minimum or maximum divided by the original width.
+
+• FR5, Must: a column of numbers or dates that stops being one is a finding unless allow_kind_change is set.
+
+• FR6, Must: a removed column is a finding unless allow_removed is set; a removed key column is always a finding; an added column is a note.
+
+• FR7, Must: in each key domain, every original key maps to exactly one masked key (else key_split) and every masked key comes from exactly one original key (else key_collision), across all paired member columns together.
+
+• FR8, Must: a key that changes from null to a value or back is a finding.
+
+• FR9, Must: orphan rows are counted before and after, and newly orphaned rows are a finding.
+
+• FR10, Must: the number of rows that a join of child and parent yields is compared before and after.
+
+• FR11, Must: when rows cannot be paired (different row counts under row_position, or unmatched rows under a pairing column), this is itself a finding.
+
+• FR12, Must: when a member column is not paired, the counts of how often each key occurs are compared without regard to which key is which.
+
+• FR13, Must: range and kind checks are not applied to key columns, because masked keys are meant to differ.
+
+FINDING CODES
+
+row_count_changed, column_removed, column_kind_changed, distinct_count_changed, null_rate_changed, range_changed, key_split, key_collision, key_null_changed, rows_not_pairable, key_frequency_changed, orphans_created, orphan_rows, and join_row_count_changed.
+
+The code orphan_rows belongs to the orphans command.
+
+EXIT CODES
+
+• 0: within tolerance, or a summary was written.
+
+• 1: structure lost (at least one finding).
+
+• 2: configuration or schema error, including a repeated key in a JSON document and a repeated column name.
+
+• 3: unreadable input or location, including a size limit that was exceeded.
+
+• 4: internal error.
+
+QUALITY REQUIREMENTS
+
+• No report and no error message contains a cell value.
+
+• The same input gives the same report, byte for byte.
+
+• Default limits: 256 MiB (mebibytes, where one mebibyte is 1048576 bytes) per data file, 5000000 rows, 2000 columns, 1 MiB per value, and 1 MiB per configuration file.
+
+• The data file limits can be changed with --maximum_input_bytes and --maximum_rows.
+
+• Runs on open source platforms, Google Cloud, Amazon Web Services, and Microsoft Azure; the addresses gs://, s3://, and abfss:// need the optional build feature cloud_storage.
+
+• License Apache-2.0, version 0.1.0.
+
+OUT OF SCOPE FOR VERSION 0.1.0
+
+Distribution distances, composite keys (keys made of several columns), SQL database reading, a web service, and libraries for other languages.
+
+OPEN QUESTIONS FOR THE OWNER
+
+Each has a default that the build takes.
+
+• Should rows be paired by position when nothing is declared? Default: yes, because a wrong guess fails loudly rather than passing quietly.
+
+• Should undeclared tolerances be zero? Default: yes, so every allowed change is written down.
+
+• Should date ranges be checked? Default: yes, for the year-month-day form only.
+
+• Should the orphans command accept a number of orphan rows? Default: yes, through --maximum_orphan_rows, with 0 as the default.
+
+CHANGE LOG
+
+• Version 1, 2026-12-24: first version.

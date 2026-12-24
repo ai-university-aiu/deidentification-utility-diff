@@ -1,0 +1,15 @@
+Repository: deidentification-utility-diff - Version 1 - 2026-12-24
+
+COMPLETION
+
+Nothing is built yet.
+
+No code exists, no test has been run, and nothing has been measured.
+
+What exists is the seven DSPARCD documents.
+
+The definition of done is the gate checklist in the Refinement document.
+
+CHANGE LOG
+
+• Version 1, 2026-12-24: first version.

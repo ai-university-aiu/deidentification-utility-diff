@@ -1,0 +1,47 @@
+Repository: deidentification-utility-diff - Version 2 - 2026-12-24
+
+COMPLETION
+
+Version 0.1.0 is built.
+
+BUILT
+
+• The commands check, orphans, and summary, with CSV and JSON Lines input, the key map and policy files, all finding codes of the Specification, JSON and text reports, and 6 JSON schemas.
+
+• The optional feature cloud_storage for gs://, s3://, and abfss:// locations.
+
+MEASURED (one Linux machine, 12th Gen Intel Core i7-12700H, release build)
+
+• cargo test: 34 of 34 pass; cargo test --all-features: 40 of 40 pass; clippy: zero warnings; 12 conformance cases.
+
+• A check of 100000 customers and 1000000 orders on each side (about 19.7 MB, or million bytes, per side) took 2.62 to 2.72 seconds in three runs, with a peak of about 329000 kilobytes of memory.
+
+CLOUD EVIDENCE (local look-alikes only, never a real cloud)
+
+• Amazon look-alike moto: inputs read and report written by the real program.
+
+• Azure look-alike Azurite: inputs read and report written by the real program.
+
+• Google look-alike fake-gcs-server: inputs read; writing was not tested there because it refuses the upload that the store library sends.
+
+• Google's storage testbench was not used.
+
+• Real Google writes, and every real cloud service, are untested.
+
+NOT BUILT OR NOT TESTED
+
+• macOS and Windows are untested.
+
+• No web service, no libraries for other languages, no distribution distances, no composite keys, no database reading.
+
+• Without row pairing, some wrong mappings that keep all the counts cannot be seen.
+
+• The limits of 2000 columns, 1 MiB (mebibyte) per value, and 8 MiB per line have no test of their own.
+
+• No independent person has reviewed the code.
+
+CHANGE LOG
+
+• Version 1, 2026-12-24: first version.
+
+• Version 2, 2026-12-24: the honest status after the build.
