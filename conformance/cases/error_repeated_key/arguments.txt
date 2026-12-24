@@ -1,0 +1,9 @@
+check
+--original
+inputs/customers.csv
+--masked
+inputs/customers_masked.csv
+--keys
+inputs/keys_single.json
+--policy
+inputs/policy_repeated.json

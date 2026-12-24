@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ai-university-aiu/deidentification-utility-diff/schemas/summary_report.schema.json",
+  "title": "summary_report",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "tool": {
+      "const": "deidentification_utility_diff"
+    },
+    "version": {
+      "type": "string"
+    },
+    "command": {
+      "const": "summary"
+    },
+    "verdict": {
+      "enum": [
+        "summary"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "row_count_changed",
+              "column_removed",
+              "column_kind_changed",
+              "distinct_count_changed",
+              "null_rate_changed",
+              "range_changed",
+              "key_split",
+              "key_collision",
+              "key_null_changed",
+              "rows_not_pairable",
+              "key_frequency_changed",
+              "orphans_created",
+              "orphan_rows",
+              "join_row_count_changed"
+            ]
+          },
+          "table": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "column": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "domain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observed": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "allowed": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "table",
+          "column",
+          "domain",
+          "observed",
+          "allowed",
+          "count",
+          "message"
+        ]
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "original_rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "masked_rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "row_pairing": {
+            "enum": [
+              "row_position",
+              "none",
+              "column"
+            ]
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "original_distinct": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "masked_distinct": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "original_null_count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "masked_null_count": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "original_kind": {
+                  "enum": [
+                    "number",
+                    "date",
+                    "text",
+                    "empty"
+                  ]
+                },
+                "masked_kind": {
+                  "enum": [
+                    "number",
+                    "date",
+                    "text",
+                    "empty",
+                    null
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "original_distinct",
+                "masked_distinct",
+                "original_null_count",
+                "masked_null_count",
+                "original_kind",
+                "masked_kind"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "original_rows",
+          "masked_rows",
+          "row_pairing",
+          "columns"
+        ]
+      }
+    },
+    "key_domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "original_distinct_keys": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "masked_distinct_keys": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "split_keys": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "collided_keys": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "null_changes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "child_table": {
+                  "type": "string"
+                },
+                "child_column": {
+                  "type": "string"
+                },
+                "original_orphan_rows": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "masked_orphan_rows": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "new_orphan_rows": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "original_join_rows": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "masked_join_rows": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "child_table",
+                "child_column",
+                "original_orphan_rows",
+                "masked_orphan_rows",
+                "new_orphan_rows",
+                "original_join_rows",
+                "masked_join_rows"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "original_distinct_keys",
+          "masked_distinct_keys",
+          "split_keys",
+          "collided_keys",
+          "null_changes",
+          "relations"
+        ]
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "tool",
+    "version",
+    "command",
+    "verdict",
+    "findings",
+    "tables",
+    "key_domains",
+    "notes"
+  ]
+}

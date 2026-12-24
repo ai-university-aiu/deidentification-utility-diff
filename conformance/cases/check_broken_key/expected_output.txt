@@ -1,0 +1,141 @@
+{
+  "tool": "deidentification_utility_diff",
+  "version": "0.1.0",
+  "command": "check",
+  "verdict": "structure_lost",
+  "findings": [
+    {
+      "code": "key_split",
+      "table": null,
+      "column": null,
+      "domain": "customer",
+      "observed": null,
+      "allowed": null,
+      "count": 1,
+      "message": "key domain customer: original keys that map to more than one masked key: 1"
+    },
+    {
+      "code": "orphans_created",
+      "table": "orders",
+      "column": "customer_id",
+      "domain": "customer",
+      "observed": null,
+      "allowed": 0.0,
+      "count": 2,
+      "message": "orders.customer_id: rows that lost their parent: 2"
+    },
+    {
+      "code": "join_row_count_changed",
+      "table": "orders",
+      "column": "customer_id",
+      "domain": "customer",
+      "observed": 0.5,
+      "allowed": 0.0,
+      "count": 2,
+      "message": "orders.customer_id: a join yields 2 rows instead of 4"
+    }
+  ],
+  "tables": [
+    {
+      "name": "customers",
+      "original_rows": 3,
+      "masked_rows": 3,
+      "row_pairing": "row_position",
+      "columns": [
+        {
+          "name": "customer_id",
+          "original_distinct": 3,
+          "masked_distinct": 3,
+          "original_null_count": 0,
+          "masked_null_count": 0,
+          "original_kind": "text",
+          "masked_kind": "text"
+        },
+        {
+          "name": "name",
+          "original_distinct": 3,
+          "masked_distinct": 3,
+          "original_null_count": 0,
+          "masked_null_count": 0,
+          "original_kind": "text",
+          "masked_kind": "text"
+        },
+        {
+          "name": "age",
+          "original_distinct": 3,
+          "masked_distinct": 3,
+          "original_null_count": 0,
+          "masked_null_count": 0,
+          "original_kind": "number",
+          "masked_kind": "number"
+        },
+        {
+          "name": "signup_date",
+          "original_distinct": 3,
+          "masked_distinct": 3,
+          "original_null_count": 0,
+          "masked_null_count": 0,
+          "original_kind": "date",
+          "masked_kind": "date"
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "original_rows": 4,
+      "masked_rows": 4,
+      "row_pairing": "row_position",
+      "columns": [
+        {
+          "name": "order_id",
+          "original_distinct": 4,
+          "masked_distinct": 4,
+          "original_null_count": 0,
+          "masked_null_count": 0,
+          "original_kind": "text",
+          "masked_kind": "text"
+        },
+        {
+          "name": "customer_id",
+          "original_distinct": 3,
+          "masked_distinct": 3,
+          "original_null_count": 0,
+          "masked_null_count": 0,
+          "original_kind": "text",
+          "masked_kind": "text"
+        },
+        {
+          "name": "amount",
+          "original_distinct": 4,
+          "masked_distinct": 4,
+          "original_null_count": 0,
+          "masked_null_count": 0,
+          "original_kind": "number",
+          "masked_kind": "number"
+        }
+      ]
+    }
+  ],
+  "key_domains": [
+    {
+      "name": "customer",
+      "original_distinct_keys": 3,
+      "masked_distinct_keys": 4,
+      "split_keys": 1,
+      "collided_keys": 0,
+      "null_changes": 0,
+      "relations": [
+        {
+          "child_table": "orders",
+          "child_column": "customer_id",
+          "original_orphan_rows": 0,
+          "masked_orphan_rows": 2,
+          "new_orphan_rows": 2,
+          "original_join_rows": 4,
+          "masked_join_rows": 2
+        }
+      ]
+    }
+  ],
+  "notes": []
+}

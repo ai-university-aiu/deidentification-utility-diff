@@ -1,0 +1,21 @@
+{
+  "tool": "deidentification_utility_diff",
+  "version": "0.1.0",
+  "command": "orphans",
+  "verdict": "structure_lost",
+  "findings": [
+    {
+      "code": "orphan_rows",
+      "table": null,
+      "column": "customer_id",
+      "domain": null,
+      "observed": null,
+      "allowed": 0.0,
+      "count": 2,
+      "message": "customer_id: rows that have no parent: 2"
+    }
+  ],
+  "child_rows": 4,
+  "orphan_rows": 2,
+  "orphan_values": 1
+}

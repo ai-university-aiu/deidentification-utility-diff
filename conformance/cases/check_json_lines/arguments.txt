@@ -1,0 +1,9 @@
+check
+--original
+inputs/people.jsonl
+--masked
+inputs/people_masked.jsonl
+--keys
+inputs/keys_single.json
+--policy
+inputs/policy_strict.json

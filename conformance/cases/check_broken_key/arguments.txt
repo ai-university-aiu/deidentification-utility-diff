@@ -1,0 +1,13 @@
+check
+--original
+customers=inputs/customers.csv
+--original
+orders=inputs/orders.csv
+--masked
+customers=inputs/customers_masked.csv
+--masked
+orders=inputs/orders_masked_broken.csv
+--keys
+inputs/keys.json
+--policy
+inputs/policy_strict.json

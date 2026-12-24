@@ -1,0 +1,15 @@
+deidentification_utility_diff check: structure_lost (3 findings)
+key_split: key domain customer: original keys that map to more than one masked key: 1
+orphans_created: orders.customer_id: rows that lost their parent: 2
+join_row_count_changed: orders.customer_id: a join yields 2 rows instead of 4
+table customers: rows 3 to 3, pairing row_position
+column customers.customer_id: distinct 3, nulls 0, kind text to distinct 3, nulls 0, kind text
+column customers.name: distinct 3, nulls 0, kind text to distinct 3, nulls 0, kind text
+column customers.age: distinct 3, nulls 0, kind number to distinct 3, nulls 0, kind number
+column customers.signup_date: distinct 3, nulls 0, kind date to distinct 3, nulls 0, kind date
+table orders: rows 4 to 4, pairing row_position
+column orders.order_id: distinct 4, nulls 0, kind text to distinct 4, nulls 0, kind text
+column orders.customer_id: distinct 3, nulls 0, kind text to distinct 3, nulls 0, kind text
+column orders.amount: distinct 4, nulls 0, kind number to distinct 4, nulls 0, kind number
+key domain customer: split 1, collided 0, null changes 0
+relation orders.customer_id: new orphan rows 2, join rows 4 to 2

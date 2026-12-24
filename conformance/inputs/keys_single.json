@@ -1,0 +1,1 @@
+{"schema_version":1,"key_domains":[{"name":"customer","parent":{"table":"main","column":"customer_id"}}]}

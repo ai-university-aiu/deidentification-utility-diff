@@ -1,0 +1,6 @@
+deidentification_utility_diff summary: summary (0 findings)
+table main: rows 3 to 3, pairing none
+column main.customer_id: distinct 3, nulls 0, kind text to distinct 2, nulls 0, kind text
+column main.name: distinct 3, nulls 0, kind text to distinct 1, nulls 0, kind text
+column main.age: distinct 3, nulls 0, kind number to removed
+column main.signup_date: distinct 3, nulls 0, kind date to distinct 1, nulls 0, kind date

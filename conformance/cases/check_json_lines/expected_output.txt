@@ -1,0 +1,47 @@
+{
+  "tool": "deidentification_utility_diff",
+  "version": "0.1.0",
+  "command": "check",
+  "verdict": "within_tolerance",
+  "findings": [],
+  "tables": [
+    {
+      "name": "main",
+      "original_rows": 2,
+      "masked_rows": 2,
+      "row_pairing": "row_position",
+      "columns": [
+        {
+          "name": "age",
+          "original_distinct": 1,
+          "masked_distinct": 1,
+          "original_null_count": 1,
+          "masked_null_count": 1,
+          "original_kind": "number",
+          "masked_kind": "number"
+        },
+        {
+          "name": "customer_id",
+          "original_distinct": 2,
+          "masked_distinct": 2,
+          "original_null_count": 0,
+          "masked_null_count": 0,
+          "original_kind": "text",
+          "masked_kind": "text"
+        }
+      ]
+    }
+  ],
+  "key_domains": [
+    {
+      "name": "customer",
+      "original_distinct_keys": 2,
+      "masked_distinct_keys": 2,
+      "split_keys": 0,
+      "collided_keys": 0,
+      "null_changes": 0,
+      "relations": []
+    }
+  ],
+  "notes": []
+}

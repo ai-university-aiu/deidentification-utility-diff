@@ -1,0 +1,1 @@
+{"error_code":"schema_error","message":"the policy repeats the key schema_version"}

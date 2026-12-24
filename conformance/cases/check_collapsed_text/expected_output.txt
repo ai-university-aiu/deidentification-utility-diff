@@ -1,0 +1,13 @@
+deidentification_utility_diff check: structure_lost (6 findings)
+distinct_count_changed: main.customer_id: distinct count change 0.333333, allowed 0
+distinct_count_changed: main.name: distinct count change 0.666667, allowed 0
+column_removed: main.age: the column is missing from the masked table
+distinct_count_changed: main.signup_date: distinct count change 0.666667, allowed 0
+range_changed: main.signup_date: range change 1, allowed 0
+key_collision: key domain customer: masked keys that come from more than one original key: 1
+table main: rows 3 to 3, pairing row_position
+column main.customer_id: distinct 3, nulls 0, kind text to distinct 2, nulls 0, kind text
+column main.name: distinct 3, nulls 0, kind text to distinct 1, nulls 0, kind text
+column main.age: distinct 3, nulls 0, kind number to removed
+column main.signup_date: distinct 3, nulls 0, kind date to distinct 1, nulls 0, kind date
+key domain customer: split 0, collided 1, null changes 0

@@ -1,0 +1,1 @@
+{"schema_version":1,"defaults":{"maximum_distinct_count_change_ratio":1,"maximum_range_change_ratio":1},"columns":{"main.age":{"allow_removed":true}}}
