@@ -1,0 +1,5 @@
+order_id,customer_id,amount
+O1,C1,5
+O2,C1,7
+O3,C2,9
+O4,C3,11

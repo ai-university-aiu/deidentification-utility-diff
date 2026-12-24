@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ai-university-aiu/deidentification-utility-diff/schemas/orphans_report.schema.json",
+  "title": "orphans_report",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "tool": {
+      "const": "deidentification_utility_diff"
+    },
+    "version": {
+      "type": "string"
+    },
+    "command": {
+      "const": "orphans"
+    },
+    "verdict": {
+      "enum": [
+        "within_tolerance",
+        "structure_lost"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "row_count_changed",
+              "column_removed",
+              "column_kind_changed",
+              "distinct_count_changed",
+              "null_rate_changed",
+              "range_changed",
+              "key_split",
+              "key_collision",
+              "key_null_changed",
+              "rows_not_pairable",
+              "key_frequency_changed",
+              "orphans_created",
+              "orphan_rows",
+              "join_row_count_changed"
+            ]
+          },
+          "table": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "column": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "domain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observed": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "allowed": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "table",
+          "column",
+          "domain",
+          "observed",
+          "allowed",
+          "count",
+          "message"
+        ]
+      }
+    },
+    "child_rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "orphan_rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "orphan_values": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "tool",
+    "version",
+    "command",
+    "verdict",
+    "findings",
+    "child_rows",
+    "orphan_rows",
+    "orphan_values"
+  ]
+}

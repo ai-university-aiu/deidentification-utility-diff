@@ -1,0 +1,9 @@
+orphans
+--masked
+inputs/orders_masked.csv
+--parent
+inputs/customers_masked.csv
+--key
+customer_id
+--output_format
+text

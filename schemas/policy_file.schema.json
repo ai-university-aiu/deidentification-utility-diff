@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ai-university-aiu/deidentification-utility-diff/schemas/policy_file.schema.json",
+  "title": "policy_file",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "null_values": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maximum_row_count_change_ratio": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maximum_distinct_count_change_ratio": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maximum_null_rate_change": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maximum_range_change_ratio": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": []
+    },
+    "tables": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "maximum_row_count_change_ratio": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": []
+      }
+    },
+    "columns": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "maximum_distinct_count_change_ratio": {
+            "type": "number",
+            "minimum": 0
+          },
+          "maximum_null_rate_change": {
+            "type": "number",
+            "minimum": 0
+          },
+          "maximum_range_change_ratio": {
+            "type": "number",
+            "minimum": 0
+          },
+          "allow_kind_change": {
+            "type": "boolean"
+          },
+          "allow_removed": {
+            "type": "boolean"
+          },
+          "ignore": {
+            "type": "boolean"
+          }
+        },
+        "required": []
+      }
+    },
+    "keys": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maximum_new_orphan_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maximum_join_row_count_change_ratio": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": []
+    }
+  },
+  "required": [
+    "schema_version"
+  ]
+}

@@ -1,0 +1,2 @@
+deidentification_utility_diff orphans: within_tolerance (0 findings)
+child rows 4, orphan rows 0, orphan values 0

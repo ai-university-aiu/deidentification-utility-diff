@@ -1,0 +1,7 @@
+summary
+--original
+inputs/customers.csv
+--masked
+inputs/customers_masked_collapsed.csv
+--output_format
+text

@@ -1,0 +1,29 @@
+[package]
+name = "deidentification_utility_diff"
+version = "0.1.0"
+edition = "2024"
+description = "Says whether the structure of tables survived de-identification: key mappings, orphans, counts, null rates and ranges against declared tolerances."
+license = "Apache-2.0"
+repository = "https://github.com/ai-university-aiu/deidentification-utility-diff"
+
+[lib]
+name = "deidentification_utility_diff"
+path = "src/lib.rs"
+
+[[bin]]
+name = "deidentification_utility_diff"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+object_store = { version = "0.13", default-features = false, features = ["aws", "azure", "gcp"], optional = true }
+tokio = { version = "1", features = ["rt", "time", "net"], optional = true }
+
+[dev-dependencies]
+jsonschema = { version = "0.67", default-features = false }
+proptest = "1"
+
+[features]
+cloud_storage = ["dep:object_store", "dep:tokio"]

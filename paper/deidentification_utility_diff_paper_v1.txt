@@ -1,0 +1,87 @@
+Did the Join Survive? A Tolerance Contract for Checking the Structure of De-identified Tables
+
+Author: D. R. Dison, Founder of AIU (Artificial Intelligence University). Creator and Owner of PrologAI and Mentova. Open Researcher and Contributor ID (ORCID): 0009-0001-9246-5758. (https://www.linkedin.com/in/d-r-dison/)
+
+ABSTRACT
+
+De-identification removes or masks personal details from data, and naive masking can silently break the links between tables.
+
+This paper announces deidentification_utility_diff version 0.1.0, a small open source program that compares original tables with their masked copies, using a declared key map and declared tolerances, and answers with an exit code whether the structure survived.
+
+It was built in the Rust programming language and tested on synthetic data on one Linux machine.
+
+THE PROBLEM
+
+A join key is a column that links rows in two tables, such as a customer number in an orders table and in a customers table.
+
+If one customer number becomes one masked value in the first table and a different one in the second, the two rows no longer meet, rows are lost in the join, and a model trained on the result can get worse without any error being raised.
+
+RELATED WORK
+
+The search behind this work, made on 2026-12-24, found free tools that cover neighbouring jobs.
+
+dbmask compares a masked database with its source by row counts, schema elements, and whether sensitive values survived.
+
+SDMetrics scores referential integrity, meaning whether child keys find a parent, in synthetic data.
+
+Dift compares two versions of a dataset for drift.
+
+None of the pages read described a check that a key mapping stayed one-to-one across tables under declared tolerances.
+
+This is a statement about what was searched and read, not a proof that no such tool exists, and a person could script similar checks with general data libraries.
+
+METHOD
+
+The person declares key domains: sets of columns holding the same kind of key, with one parent and its children.
+
+The person also declares how rows are paired: by position, by a column that the masking left unchanged, or not at all.
+
+For paired rows the program builds the mapping from original to masked keys across every member column together, and reports a key that maps to two masked keys (a split) or two keys that map to one (a collision).
+
+It counts orphans, meaning child rows whose key finds no parent, and the rows an inner join yields, before and after.
+
+For every column it compares row counts, distinct counts, null rates (the share of missing values), and the movement of the smallest and largest number or date.
+
+Every tolerance that is not declared is zero, key mappings have no tolerance at all, and a name in the configuration that matches no column is an error.
+
+Only counts, ratios, and names are written, never the values in cells.
+
+WHAT WAS BUILT
+
+Three commands: check, orphans, and summary.
+
+Two input formats: CSV (Comma-Separated Values) and JSON (JavaScript Object Notation) Lines.
+
+An optional build feature reads and writes cloud storage addresses.
+
+WHAT WAS MEASURED
+
+The default test run has 34 tests and the run with all features has 40, and all passed.
+
+They include example-based tests, tests with a mocked storage layer, tests on randomly generated tables, and 12 fixed command lines with their exact expected output.
+
+On synthetic tables of 100000 customers and 1000000 orders on each side, about 19.7 million bytes per side, a check took 2.62 to 2.72 seconds in three runs on a 12th Gen Intel Core i7-12700H, with a peak memory of about 329000 kilobytes.
+
+That is one data shape on one machine and says nothing general about speed.
+
+The cloud adapter read and wrote against the local look-alikes moto and Azurite, and read against fake-gcs-server.
+
+No real cloud service was contacted, and writing to Google Cloud Storage is untested.
+
+LIMITS
+
+The program does not mask data, measure the risk of re-identification, or prove anonymity, and a masking that changes nothing passes every check.
+
+Without row pairing, a wrong mapping that keeps all the counts cannot be seen.
+
+Pairing by position raises false findings if the masking tool reorders rows, in which case the person must declare a pairing column or none.
+
+Composite keys, made of several columns, distribution distances, and database reading are not in this version.
+
+It was not evaluated on real data or by outside users.
+
+AVAILABILITY
+
+The source code is at https://github.com/ai-university-aiu/deidentification-utility-diff under the Apache-2.0 license.
+
+Copyright (C) 2026 by D. R. Dison (LinkedIn) All rights reserved. No part of this work may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, electronic, mechanical, photocopying, recording, or otherwise, without the prior written permission of the publisher, D. R. Dison, except as provided by U.S. Copyright Law or for the use of brief quotations in a review. Acknowledgment: This work was produced with the aid of various technological tools, including Work Processing Tools (WPT), Desktop Publishing Tools (DPT), Image Processing Tools (IPT), and Artificial Intelligence Tools (AIT).

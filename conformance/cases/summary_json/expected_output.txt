@@ -1,0 +1,46 @@
+{
+  "tool": "deidentification_utility_diff",
+  "version": "0.1.0",
+  "command": "summary",
+  "verdict": "summary",
+  "findings": [],
+  "tables": [
+    {
+      "name": "main",
+      "original_rows": 4,
+      "masked_rows": 4,
+      "row_pairing": "none",
+      "columns": [
+        {
+          "name": "order_id",
+          "original_distinct": 4,
+          "masked_distinct": 4,
+          "original_null_count": 0,
+          "masked_null_count": 0,
+          "original_kind": "text",
+          "masked_kind": "text"
+        },
+        {
+          "name": "customer_id",
+          "original_distinct": 3,
+          "masked_distinct": 3,
+          "original_null_count": 0,
+          "masked_null_count": 0,
+          "original_kind": "text",
+          "masked_kind": "text"
+        },
+        {
+          "name": "amount",
+          "original_distinct": 4,
+          "masked_distinct": 4,
+          "original_null_count": 0,
+          "masked_null_count": 0,
+          "original_kind": "number",
+          "masked_kind": "number"
+        }
+      ]
+    }
+  ],
+  "key_domains": [],
+  "notes": []
+}

@@ -1,0 +1,11 @@
+check
+--original
+inputs/customers.csv
+--masked
+inputs/customers_masked_collapsed.csv
+--keys
+inputs/keys_single.json
+--policy
+inputs/policy_loose.json
+--output_format
+text
